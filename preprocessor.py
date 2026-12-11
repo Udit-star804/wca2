@@ -16,7 +16,7 @@ def preprocess(data):
     # convert message_date datatype
     # df['message_date'] = pd.to_datetime(df['message_date'], format='%d/%m/%y, %H:%M - ')
     # remove weird unicode space
-    df['message_date'] = df['message_date'].str.replace('\u202f', ' ', regex=True)
+   df['message_date'] = df['message_date'].astype('string').str.replace('\u202f', ' ', regex=False)
 
     # remove trailing " -"
     df['message_date'] = df['message_date'].str.replace(' -', '', regex=False)
