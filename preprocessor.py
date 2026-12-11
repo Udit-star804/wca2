@@ -1,10 +1,11 @@
+
 import pandas as pd
 import re
 
 
 def preprocess(data):
-    # pattern = r'\d{1,2}/\d{1,2}/\d{2,4},\s\d{1,2}:\d{2}\s-\s'
     pattern = r'\d{1,2}/\d{1,2}/\d{2,4},\s\d{1,2}:\d{2}(?:\s?[APMapm]{2})?\s-\s'
+
     messages = re.split(pattern, data)[1:]
     dates = re.findall(pattern, data)
 
@@ -13,16 +14,26 @@ def preprocess(data):
         'message_date': dates
     })
 
-    # convert message_date datatype
-    # df['message_date'] = pd.to_datetime(df['message_date'], format='%d/%m/%y, %H:%M - ')
-    # remove weird unicode space
-   df['message_date'] = df['message_date'].astype('string').str.replace('\u202f', ' ', regex=False)
+    # Convert dates to string
+    df['message_date'] = df['message_date'].astype('string')
 
-    # remove trailing " -"
-    df['message_date'] = df['message_date'].str.replace(' -', '', regex=False)
+    # Remove weird Unicode spaces
+    df['message_date'] = df['message_date'].str.replace(
+        '\u202f', ' ', regex=False
+    )
 
-    # now convert
-    df['message_date'] = pd.to_datetime(df['message_date'], dayfirst=True, errors='coerce')
+    # Remove trailing " -"
+    df['message_date'] = df['message_date'].str.replace(
+        ' -', '', regex=False
+    )
+
+    # Convert to datetime
+    df['message_date'] = pd.to_datetime(
+        df['message_date'],
+        format='mixed',
+        dayfirst=True,
+        errors='coerce'
+    )
 
     df.rename(columns={'message_date': 'date'}, inplace=True)
 
@@ -31,6 +42,7 @@ def preprocess(data):
 
     for msg in df['user_message']:
         split = msg.split(': ', 1)
+
         if len(split) == 2:
             users.append(split[0])
             message.append(split[1])
